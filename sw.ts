@@ -1,12 +1,14 @@
-import { clientsClaim, setCacheNameDetails } from "workbox-core";
-import type { PrecacheEntry } from "workbox-precaching";
-import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
+/// <reference lib="webworker" />
+
+import { clientsClaim, setCacheNameDetails } from 'workbox-core';
+import type { PrecacheEntry } from 'workbox-precaching';
+import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: PrecacheEntry[];
 };
 
-setCacheNameDetails({ prefix: "flash-games" });
+setCacheNameDetails({ prefix: 'flash-games' });
 precacheAndRoute(self.__WB_MANIFEST, {
   // Query parameters select games in the browser; published files are static.
   ignoreURLParametersMatching: [/.*/u],
@@ -14,13 +16,14 @@ precacheAndRoute(self.__WB_MANIFEST, {
 cleanupOutdatedCaches();
 clientsClaim();
 
-self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") {
-    self.skipWaiting();
+self.addEventListener('message', event => {
+  const data: unknown = event.data;
+  if (typeof data === 'object' && data !== null && 'type' in data && data.type === 'SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting());
   }
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener('activate', event => {
   // Workbox does not own the caches created by the previous service worker.
   event.waitUntil(
     (async () => {
@@ -28,11 +31,11 @@ self.addEventListener("activate", (event) => {
       await Promise.all(
         names
           .filter(
-            (name) =>
-              name.startsWith("flash-games-v") &&
-              (name.endsWith("-shell") || name.endsWith("-runtime"))
+            name =>
+              name.startsWith('flash-games-v') &&
+              (name.endsWith('-shell') || name.endsWith('-runtime'))
           )
-          .map((name) => caches.delete(name))
+          .map(name => caches.delete(name))
       );
     })()
   );

@@ -13,8 +13,36 @@ concurrency:
 
 jobs:
   check:
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-    uses: hu553in/repo-ops/.github/workflows/check-bun.yml@main
-    with:
-      playwright: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: hu553in/repo-ops/.github/actions/setup-tools@main
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun|${{ runner.os }}|${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun|${{ runner.os }}|
+      - run: bun ci
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key:
+            playwright|${{ runner.os }}|${{ hashFiles('node_modules/playwright-core/browsers.json')
+            || hashFiles('bun.lock') }}
+      - run: bun playwright install --with-deps --only-shell chromium
+      - run: bun check:all
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-results-${{ github.run_attempt }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14

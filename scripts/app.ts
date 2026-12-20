@@ -1,23 +1,23 @@
 const syncUrlWithSelection = (name: string) => {
   const url = new URL(window.location.href);
-  url.searchParams.set("game", name);
-  window.history.replaceState({}, "", url);
+  url.searchParams.set('game', name);
+  window.history.replaceState({}, '', url);
 };
 
-const requireElement = <T extends Element>(selector: string): T => {
-  const element = document.querySelector<T>(selector);
-  if (!element) {
+const requireElement = <T extends Element>(selector: string, constructor: new () => T): T => {
+  const element = document.querySelector(selector);
+  if (!(element instanceof constructor)) {
     throw new Error(`Required player control is missing: ${selector}`);
   }
   return element;
 };
 
-document.addEventListener("DOMContentLoaded", () => {
-  const container = requireElement<HTMLDivElement>("#container");
-  const selector = requireElement<HTMLSelectElement>("#selector");
-  const installButton = requireElement<HTMLButtonElement>("#install");
-  const connectionBadge = requireElement<HTMLSpanElement>("#connection");
-  const toast = requireElement<HTMLDivElement>("#toast");
+document.addEventListener('DOMContentLoaded', () => {
+  const container = requireElement('#container', HTMLDivElement);
+  const selector = requireElement('#selector', HTMLSelectElement);
+  const installButton = requireElement('#install', HTMLButtonElement);
+  const connectionBadge = requireElement('#connection', HTMLSpanElement);
+  const toast = requireElement('#toast', HTMLDivElement);
 
   let currentPlayer: RufflePlayerElement | null = null;
   let deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
@@ -25,11 +25,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let waitingForWorkerRefresh = false;
 
   function isKnownGame(name: string) {
-    return [...selector.options].some((option) => option.value === name);
+    return [...selector.options].some(option => option.value === name);
   }
 
   function getInitialSelection() {
-    const preferred = new URLSearchParams(window.location.search).get("game");
+    const preferred = new URLSearchParams(window.location.search).get('game');
     if (preferred && isKnownGame(preferred)) {
       return preferred;
     }
@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setOnlineBadge() {
     const online = navigator.onLine;
-    connectionBadge.textContent = online ? "Online" : "Offline";
-    connectionBadge.classList.toggle("offline", !online);
+    connectionBadge.textContent = online ? 'Online' : 'Offline';
+    connectionBadge.classList.toggle('offline', !online);
   }
 
   function showToast(
@@ -52,18 +52,18 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTimeout(toastTimer);
       toastTimer = null;
     }
-    toast.innerHTML = "";
+    toast.innerHTML = '';
 
-    const text = document.createElement("span");
+    const text = document.createElement('span');
     text.textContent = message;
     toast.append(text);
 
-    if (actionLabel && typeof action === "function") {
-      const button = document.createElement("button");
+    if (actionLabel && typeof action === 'function') {
+      const button = document.createElement('button');
       button.textContent = actionLabel;
-      button.addEventListener("click", () => {
+      button.addEventListener('click', () => {
         const shouldHide = action(button);
-        if (shouldHide !== false) {
+        if (shouldHide) {
           toast.hidden = true;
         }
       });
@@ -90,22 +90,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  window.addEventListener("error", (event) => {
-    const details = event.error ?? {
+  window.addEventListener('error', event => {
+    const eventError: unknown = event.error;
+    const details: unknown = eventError ?? {
       column: event.colno,
       file: event.filename,
       line: event.lineno,
       message: event.message,
     };
-    reportError("Unhandled error", details);
+    reportError('Unhandled error', details);
   });
 
-  window.addEventListener("unhandledrejection", (event) => {
-    reportError("Unhandled promise rejection", event.reason);
+  window.addEventListener('unhandledrejection', event => {
+    reportError('Unhandled promise rejection', event.reason);
   });
 
-  window.addEventListener("online", setOnlineBadge);
-  window.addEventListener("offline", setOnlineBadge);
+  window.addEventListener('online', setOnlineBadge);
+  window.addEventListener('offline', setOnlineBadge);
 
   function destroyPlayer() {
     if (!currentPlayer) {
@@ -115,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       currentPlayer.remove();
     } catch (error) {
-      reportError("Failed to remove player", error);
+      reportError('Failed to remove player', error);
     }
     currentPlayer = null;
   }
@@ -123,15 +124,15 @@ document.addEventListener("DOMContentLoaded", () => {
   function createAndMountPlayer() {
     const ruffle = window.RufflePlayer?.newest?.();
     if (!ruffle) {
-      throw new Error("Ruffle is not available");
+      throw new Error('Ruffle is not available');
     }
 
     const player = ruffle.createPlayer();
-    player.id = "player";
-    player.style.width = "100%";
-    player.style.height = "100%";
+    player.id = 'player';
+    player.style.width = '100%';
+    player.style.height = '100%';
 
-    container.innerHTML = "";
+    container.innerHTML = '';
     container.append(player);
 
     currentPlayer = player;
@@ -145,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
       destroyPlayer();
       const player = createAndMountPlayer();
 
-      await new Promise((resolve) => {
+      await new Promise(resolve => {
         requestAnimationFrame(resolve);
       });
 
@@ -154,57 +155,61 @@ document.addEventListener("DOMContentLoaded", () => {
       reportError(
         `Failed to load game: ${path}`,
         error,
-        "Could not load the game. Please try again."
+        'Could not load the game. Please try again.'
       );
     }
   }
 
-  selector.addEventListener("change", () => {
+  selector.addEventListener('change', () => {
     syncUrlWithSelection(selector.value);
-    loadGame(selector.value);
+    void loadGame(selector.value);
   });
 
   const initialSelection = getInitialSelection();
   selector.value = initialSelection;
   syncUrlWithSelection(initialSelection);
   setOnlineBadge();
-  loadGame(initialSelection);
+  void loadGame(initialSelection);
 
-  window.addEventListener("beforeinstallprompt", (event) => {
+  window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
     installButton.hidden = false;
   });
 
-  installButton.addEventListener("click", async () => {
+  async function handleInstallClick() {
     if (!deferredInstallPrompt) {
       return;
     }
-    deferredInstallPrompt.prompt();
     try {
+      await deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
     } catch (error) {
-      reportError("Install prompt failed", error, "Could not install the app.");
+      reportError('Install prompt failed', error, 'Could not install the app.');
     } finally {
       deferredInstallPrompt = null;
       installButton.hidden = true;
     }
+  }
+
+  installButton.addEventListener('click', () => {
+    void handleInstallClick();
   });
 
-  window.addEventListener("appinstalled", () => {
+  window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     installButton.hidden = true;
-    showToast("Flash Games installed.");
+    showToast('Flash Games installed.');
   });
 
   async function registerServiceWorker() {
-    if (!("serviceWorker" in navigator) || !window.isSecureContext) {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) {
       return;
     }
 
     try {
-      const registration = await navigator.serviceWorker.register("./sw.js", {
-        scope: "./",
+      const registration = await navigator.serviceWorker.register('./sw.js', {
+        scope: './',
       });
 
       const requestRefresh = () => {
@@ -212,9 +217,9 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
         showToast(
-          "Update available.",
-          "Reload",
-          (button) => {
+          'Update available.',
+          'Reload',
+          button => {
             const { waiting } = registration;
             if (!waiting) {
               // Another tab may already have activated the update.
@@ -223,9 +228,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             button.disabled = true;
-            button.textContent = "Updating...";
+            button.textContent = 'Updating...';
             waitingForWorkerRefresh = true;
-            waiting.postMessage({ type: "SKIP_WAITING" });
+            // oxlint-disable-next-line unicorn/require-post-message-target-origin -- ServiceWorker.postMessage takes no targetOrigin argument.
+            waiting.postMessage({ type: 'SKIP_WAITING' });
             return false;
           },
           false
@@ -234,36 +240,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
       requestRefresh();
 
-      registration.addEventListener("updatefound", () => {
+      registration.addEventListener('updatefound', () => {
         const incoming = registration.installing;
         if (!incoming) {
           return;
         }
 
-        incoming.addEventListener("statechange", () => {
-          if (
-            incoming.state === "installed" &&
-            navigator.serviceWorker.controller
-          ) {
+        incoming.addEventListener('statechange', () => {
+          if (incoming.state === 'installed' && navigator.serviceWorker.controller) {
             requestRefresh();
           }
         });
       });
 
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!waitingForWorkerRefresh) {
           return;
         }
         window.location.reload();
       });
     } catch (error) {
-      reportError(
-        "Service worker registration failed",
-        error,
-        "Offline features are unavailable."
-      );
+      reportError('Service worker registration failed', error, 'Offline features are unavailable.');
     }
   }
 
-  registerServiceWorker();
+  void registerServiceWorker();
 });

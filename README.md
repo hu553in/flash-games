@@ -17,7 +17,8 @@ online load.
 
 ## Requirements
 
-Use the Bun version declared in [package.json](package.json).
+- Bun at the version declared in [package.json](package.json)
+- `actionlint` and `cog` for local checks
 
 ## Setup
 
@@ -51,31 +52,12 @@ keep running their current game until reloaded.
 bun check:all
 ```
 
-Use `bun check:fix` to apply supported fixes before the full check.
+Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
+offline static checks.
 
-`bun check:types` checks application, tooling, and test types, with a separate WebWorker environment
-for `sw.ts`.
+`bun check:offline` installs Playwright Chromium, builds `dist/`, and verifies offline playback and
+service-worker updates in Chromium. Failure artifacts are written under `test-results/`.
 
-`bun check:offline` installs Playwright Chromium, builds the site, starts its own static server for
-`dist/` on port 4173, loads the app once online, clears the browser's HTTP cache, and verifies both
-games load offline through the service worker. It also checks failed updates, new and removed
-assets, `Reload` across tabs, and reuse of unchanged games and Ruffle files. Failure artifacts are
-written under `test-results/`.
+## License
 
-## Project structure
-
-```text
-assets/
-  swf/                -> Flash game files
-icons/                -> PWA icons
-scripts/              -> Build script, TypeScript application, and browser API types
-styles/               -> UI styles
-tests/                -> Offline and update browser tests
-
-index.html            -> Application entry point
-manifest.webmanifest  -> PWA manifest
-playwright.config.ts  -> Browser test configuration
-sw.ts                 -> Service worker, compiled to dist/sw.js
-tsconfig.json         -> Application, tooling, and test type checks
-tsconfig.worker.json  -> Service-worker type checks
-```
+[MIT](LICENSE)
