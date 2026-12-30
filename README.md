@@ -18,7 +18,8 @@ online load.
 ## Requirements
 
 - Bun at the version declared in [package.json](package.json)
-- `actionlint` and `cog` for local checks
+- Node.js in the range declared in [package.json](package.json)
+- `actionlint` for local checks and `cog` for commit hooks
 
 ## Setup
 
@@ -52,8 +53,8 @@ keep running their current game until reloaded.
 bun check:all
 ```
 
-Use `bun check:fix` to apply supported fixes before the full check, or `bun check:static` for
-offline static checks.
+Run `bun check:fix` to apply supported fixes before the full check. For static checks only, use
+`bun check:static` or `bun check:static:fix`.
 
 `bun check:offline` installs Playwright Chromium, builds `dist/`, and verifies offline playback and
 service-worker updates in Chromium. Failure artifacts are written under `test-results/`.
