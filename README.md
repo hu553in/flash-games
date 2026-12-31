@@ -19,7 +19,7 @@ online load.
 
 - Bun at the version declared in [package.json](package.json)
 - Node.js in the range declared in [package.json](package.json)
-- `actionlint` for local checks and `cog` for commit hooks
+- `actionlint` and `shellcheck` for local checks and `cog` for commit hooks
 
 ## Setup
 
@@ -48,6 +48,8 @@ new service worker waits for the in-app `Reload` action before taking over open 
 keep running their current game until reloaded.
 
 ## Development
+
+On Linux, run `bun playwright install-deps chromium` once if Chromium lacks system libraries.
 
 ```bash
 bun check:all
