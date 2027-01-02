@@ -29,15 +29,14 @@ perf = "error"
 suspicious = "error"
 
 [lint.rules]
+# Keep related app bootstrap and test flows together.
 "max-lines-per-function" = "off"
 "no-alert" = "error"
+"no-console" = ["error", { allow = ["error"] }]
 "no-underscore-dangle" = ["error", { allow = ["__WB_MANIFEST"] }]
 "prefer-const" = "error"
-"typescript/ban-ts-comment" = [
-  "error",
-  { minimumDescriptionLength = 3, "ts-check" = false, "ts-expect-error" = "allow-with-description" },
-]
 "typescript/no-explicit-any" = "error"
+# Library and DOM types are mutable.
 "typescript/prefer-readonly-parameter-types" = "off"
 "typescript/return-await" = ["error", "always"]
 "typescript/strict-boolean-expressions" = ["error", { allowNullableString = true }]

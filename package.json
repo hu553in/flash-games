@@ -13,14 +13,13 @@
     "check:all": "bun check:static && bun check:vulns && bun check:offline",
     "check:fix": "bun lint:fix && bun check:all",
     "check:offline": "playwright install --only-shell chromium && playwright test",
-    "check:static": "bun lint && lefthook validate && actionlint && bun check:types && knip",
+    "check:static": "bun lint && lefthook validate && actionlint && bun check && bun check -p tsconfig.worker.json && knip",
     "check:static:fix": "bun lint:fix && bun check:static",
-    "check:types": "bun check && bun check -p tsconfig.worker.json",
     "check:vulns": "bun audit --prod --audit-level=high",
     "deps:yolo": "bun update -i --minimum-release-age=0 && rm bun.lock && bun i --minimum-release-age=0 && bun dedupe --check",
-    "dev": "bun run build && bun -e 'const server = Bun.serve({ development: false, hostname: \"127.0.0.1\", port: Number(Bun.env.BUN_PORT ?? 5173), routes: { \"/*\": { dir: \"dist\" } } }); console.log(server.url.href);'",
-    "lint": "bun fmt --check && bun lint --no-script --max-warnings 0 && stylelint --max-warnings 0 --ignore-path .gitignore 'styles/**/*.css'",
-    "lint:fix": "bun lint --no-script --max-warnings 0 --fix && stylelint --max-warnings 0 --fix --ignore-path .gitignore 'styles/**/*.css' && bun fmt",
+    "dev": "bun run build && bun scripts/dev.mjs",
+    "lint": "bun fmt --check && bun lint --no-script --max-warnings 0 && stylelint --max-warnings 0 --ignore-path .gitignore '**/*.css'",
+    "lint:fix": "bun lint --no-script --max-warnings 0 --fix && stylelint --max-warnings 0 --fix --ignore-path .gitignore '**/*.css' && bun fmt",
     "prepare": "if [ -n \"${CI:-}\" ] || [ \"${LEFTHOOK:-}\" = \"0\" ]; then exit 0; fi; lefthook install"
   },
   "dependencies": {
